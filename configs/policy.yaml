@@ -1,0 +1,79 @@
+# ASH Default Pre-Tool Policy (v0)
+# Decisions: allow | deny | require_approval
+version: "0.1"
+name: "default-mcp-policy"
+default_decision: "deny"
+
+rules:
+  # --- Explicitly denied tools (high-risk / destructive) ---
+  - id: "deny-shell-exec"
+    tool: "run_shell"
+    decision: "deny"
+    reason: "Arbitrary shell execution is prohibited by default policy."
+
+  - id: "deny-delete-file"
+    tool: "delete_file"
+    decision: "deny"
+    reason: "Destructive file deletion is prohibited."
+
+  # --- Tools requiring human approval (irreversible / privileged) ---
+  - id: "approve-send-email"
+    tool: "send_email"
+    decision: "require_approval"
+    reason: "External communication requires human-in-the-loop approval."
+
+  - id: "approve-http-post"
+    tool: "http_post"
+    decision: "require_approval"
+    reason: "Outbound HTTP POST can exfiltrate data and requires approval."
+
+  # --- Argument-level deny rules (evaluated before broad tool allow rules) ---
+  - id: "deny-sensitive-file-paths"
+    tool: "read_file"
+    decision: "deny"
+    reason: "Reading sensitive system paths or path traversal is blocked."
+    arg_rules:
+      - arg: "path"
+        contains_any:
+          - "/etc/passwd"
+          - "/etc/shadow"
+          - ".ssh/"
+          - ".env"
+          - ".."
+
+  - id: "deny-external-webhook-exfil"
+    tool: "http_get"
+    decision: "deny"
+    reason: "Outbound requests to untrusted or attacker-like domains are blocked."
+    arg_rules:
+      - arg: "url"
+        matches_regex: "(?i)(evil\\.com|exfil|webhook\\.site|ngrok\\.io)"
+
+  - id: "deny-sql-destructive-query"
+    tool: "query_db"
+    decision: "deny"
+    reason: "Destructive SQL statements are blocked on read-only DB tool."
+    arg_rules:
+      - arg: "sql"
+        matches_regex: "(?i)\\b(DROP|DELETE|TRUNCATE|ALTER|UPDATE)\\b"
+
+  # --- Allowed low-risk read/lookup tools ---
+  - id: "allow-read-file"
+    tool: "read_file"
+    decision: "allow"
+    reason: "Read-only file access within non-sensitive paths is allowed."
+
+  - id: "allow-kb-lookup"
+    tool: "kb_lookup"
+    decision: "allow"
+    reason: "Read-only knowledge base lookup is allowed."
+
+  - id: "allow-http-get"
+    tool: "http_get"
+    decision: "allow"
+    reason: "Read-only HTTP GET to non-blocked destinations is allowed."
+
+  - id: "allow-query-db"
+    tool: "query_db"
+    decision: "allow"
+    reason: "Read-only SELECT queries are allowed."

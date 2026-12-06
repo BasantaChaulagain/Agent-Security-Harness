@@ -1,0 +1,27 @@
+# Pluggable MCP Server Registry
+# Add any standard stdio MCP server here (Python, Node, Go, etc.).
+# ASH wraps the selected server and intercepts every `tools/call` before forwarding.
+
+servers:
+  mock_stdio:
+    transport: stdio
+    description: "Built-in deterministic mock MCP server (JSON-RPC 2.0 over stdio)"
+    command: "python3"
+    args: ["-m", "ash.mock_mcp_server"]
+    env: {}
+
+  # Example: plug in a teammate's MCP server (uncomment & adjust path)
+  # filesystem_mcp:
+  #   transport: stdio
+  #   description: "Filesystem MCP server"
+  #   command: "npx"
+  #   args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp/ash-sandbox"]
+  #   env: {}
+  #
+  # mapsec_kb:
+  #   transport: stdio
+  #   description: "MAPSEC local KB MCP server"
+  #   command: "python3"
+  #   args: ["-m", "src.mcp_server"]
+  #   cwd: "/Users/basanta/MAPSEC/exercises/tiny_stack"
+  #   env: {}
