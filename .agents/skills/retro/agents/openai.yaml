@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro"
+  short_description: "Conduct a retrospective on a coding or research session."
+policy:
+  allow_implicit_invocation: false
