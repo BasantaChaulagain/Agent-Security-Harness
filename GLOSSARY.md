@@ -19,3 +19,7 @@ _Avoid_: Block, reject
 **require_approval**:
 The **Decision** that withholds a tool call until a human approves it.
 _Avoid_: Hold, pause, HITL
+
+**Scripted agent**:
+An agent that replays a fixed sequence of tool calls for a case, with no model choosing its steps.
+_Avoid_: Mock agent, deterministic agent, stub agent
