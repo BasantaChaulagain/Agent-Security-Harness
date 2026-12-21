@@ -21,3 +21,6 @@ audit/*.jsonl
 # OS / Editor
 .DS_Store
 .env
+
+# Claude Code agent worktrees (local only)
+.claude/worktrees/
